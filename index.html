@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>$PUNCH</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<style>
+  :root {
+    --yellow: #FFE600;
+    --orange: #FF6B00;
+    --red: #FF0033;
+    --dark: #0A0A0A;
+    --white: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+#bg-video {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  object-position: top center; 
+
+  z-index: 0;
+  opacity: 0.45;
+}
+  
+
+  .floating-text {
+  position: fixed;
+  z-index: 150;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.2rem;
+  color: var(--yellow);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.8);
+  text-shadow:
+    0 0 10px rgba(255,230,0,0.8),
+    0 0 20px rgba(255,107,0,0.5);
+  animation: floatText 2.5s ease-out forwards;
+}
+
+@keyframes floatText {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  15%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -120%) scale(1.2); }
+}
+
+  .video-fallback {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(255,107,0,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(255,0,51,0.2) 0%, transparent 60%),
+      radial-gradient(ellipse at 60% 80%, rgba(255,230,0,0.15) 0%, transparent 50%),
+      #0A0A0A;
+    animation: bgPulse 6s ease-in-out infinite alternate;
+  }
+  @keyframes bgPulse {
+    from { opacity: 0.8; }
+    to   { opacity: 1; }
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+
+  .site {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .ticker-wrap { position: relative; margin-bottom: 0.5rem; }
+
+  .ticker {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 9vw, 7rem);
+    line-height: 0.85;
+    color: var(--yellow);
+    letter-spacing: -0.02em;
+    text-shadow:
+      0 0 40px rgba(255,230,0,0.6),
+      0 0 80px rgba(255,107,0,0.3),
+      6px 6px 0 #FF6B00,
+      10px 10px 0 rgba(255,0,51,0.4);
+    animation: tickerFloat 4s ease-in-out infinite;
+    position: relative;
+    z-index: 2;
+  }
+  .ticker::before {
+    content: '$PUNCH';
+    position: absolute;
+    inset: 0;
+    transform: translate(3px, 3px);
+    z-index: -1;
+  }
+  @keyframes tickerFloat {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    50%       { transform: translateY(-12px) rotate(1deg); }
+  }
+
+  .tagline {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(1rem, 5vw, 2.2rem);
+    letter-spacing: 0.35em;
+        font-size: clamp(2rem, 4.5vw, 3.5rem);
+    line-height: 0.85;
+    color: var(--yellow);
+    letter-spacing: -0.02em;
+    text-shadow:
+      0 0 40px rgba(255,230,0,0.6),
+      0 0 80px rgba(255,107,0,0.3),
+      6px 6px 0 #FF6B00,
+      10px 10px 0 rgba(255,0,51,0.4);
+    animation: tickerFloat 4s ease-in-out infinite;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 20px;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ───── BUTTONS ───── */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 1s ease both;
+    animation-delay: 0.6s;
+  }
+  .btn {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.1em;
+    padding: 0.7rem 2.2rem;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    position: relative;
+    transition: transform 0.1s, box-shadow 0.1s;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  }
+  .btn:active { transform: translate(3px, 3px) !important; }
+
+  .btn-buy {
+    background: var(--yellow);
+    color: var(--dark);
+    font-size: 1.8rem;
+    padding: 0.9rem 3.2rem;
+    box-shadow: 5px 5px 0 var(--orange), 9px 9px 0 rgba(255,0,51,0.4);
+    animation: buyPulse 2s ease-in-out infinite;
+  }
+  .btn-buy:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 8px 8px 0 var(--orange), 14px 14px 0 rgba(255,0,51,0.4);
+  }
+  @keyframes buyPulse {
+    0%, 100% { box-shadow: 5px 5px 0 var(--orange), 9px 9px 0 rgba(255,0,51,0.4); }
+    50%       { box-shadow: 5px 5px 0 #ff9900, 9px 9px 0 rgba(255,100,0,0.5); }
+  }
+
+.btn-dex {
+  background: linear-gradient(135deg, rgba(255,230,0,0.15), rgba(255,107,0,0.1));
+  color: var(--white);
+  border: 1px solid rgba(255,230,0,0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  box-shadow:
+    0 0 10px rgba(255,230,0,0.2),
+    0 0 20px rgba(255,107,0,0.15);
+
+  transition: all 0.2s ease;
+}
+
+.btn-dex:hover {
+  transform: translateY(-3px) scale(1.05);
+  background: linear-gradient(135deg, rgba(255,230,0,0.35), rgba(255,107,0,0.25));
+
+  box-shadow:
+    0 0 15px rgba(255,230,0,0.6),
+    0 0 35px rgba(255,107,0,0.4),
+    0 0 60px rgba(255,0,51,0.3);
+}
+
+
+/* ───── TWITTER BUTTON ───── */
+.btn-x {
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(200,200,200,0.08));
+  color: var(--white);
+  border: 1px solid rgba(255,255,255,0.3);
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  box-shadow:
+    0 0 8px rgba(255,255,255,0.15);
+
+  transition: all 0.2s ease;
+}
+
+.btn-x:hover {
+  transform: translateY(-3px) scale(1.05);
+
+  background: linear-gradient(135deg, rgba(255,255,255,0.35), rgba(220,220,220,0.2));
+
+  box-shadow:
+    0 0 20px rgba(255,255,255,0.5),
+    0 0 40px rgba(255,255,255,0.25);
+}
+
+  .btn-pear {
+    background: linear-gradient(135deg, #8BC34A, #CDDC39);
+    color: var(--dark);
+    margin-top: 1rem;
+    font-size: 1.2rem;
+    box-shadow: 4px 4px 0 #33691E;
+    animation: none;
+  }
+  .btn-pear:hover {
+    transform: translate(-2px,-2px);
+    box-shadow: 6px 6px 0 #33691E;
+  }
+
+  /* ───── MARQUEE ───── */
+  .marquee-wrap {
+    border: 1px solid #fff;
+    border-left: none;
+    border-right: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 10;
+    background: var(--yellow);
+    padding: 0.4rem 0;
+    overflow: hidden;
+  }
+  .marquee {
+    display: flex;
+    white-space: nowrap;
+    animation: marquee 18s linear infinite;
+  }
+  .marquee span {
+    font-size: 1.1rem;
+    color: var(--dark);
+    letter-spacing: 0.1em;
+    padding: 0 2rem;
+  }
+  .marquee span.sep { color: var(--orange); }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+
+  #pear-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0,0,0,0.88);
+    align-items: center;
+    justify-content: center;
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='42' height='42' viewBox='0 0 42 42'><g transform='rotate(-30,21,21)'><rect x='12' y='22' width='18' height='14' rx='4' fill='%23b30000'/><ellipse cx='21' cy='22' rx='10' ry='8' fill='%23cc0000'/><ellipse cx='15' cy='16' rx='5' ry='6' fill='%23dd1111'/><ellipse cx='21' cy='14' rx='5' ry='6' fill='%23dd1111'/><ellipse cx='27' cy='16' rx='5' ry='6' fill='%23dd1111'/><rect x='13' y='32' width='16' height='4' rx='2' fill='%23880000'/><ellipse cx='21' cy='13' rx='8' ry='3' fill='rgba(255,255,255,0.12)'/></g></svg>") 10 6, crosshair;
+  }
+  #pear-overlay.active { display: flex; }
+
+  #pear-img {
+    width: min(100vw, 95vh);
+    height: min(100vw, 95vh);
+    object-fit: contain;
+    filter: drop-shadow(0 0 40px rgba(139,195,74,0.6));
+    user-select: none;
+    -webkit-user-drag: none;
+    display: block;
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46'><g transform='rotate(-15,23,23)'><rect x='12' y='24' width='22' height='16' rx='5' fill='%23cc0000'/><ellipse cx='23' cy='24' rx='12' ry='9' fill='%23ee1111'/><ellipse cx='16' cy='17' rx='6' ry='7' fill='%23ff2222'/><ellipse cx='23' cy='15' rx='6' ry='7' fill='%23ff2222'/><ellipse cx='30' cy='17' rx='6' ry='7' fill='%23ff2222'/><rect x='13' y='36' width='20' height='5' rx='2.5' fill='%23990000'/><ellipse cx='23' cy='14' rx='10' ry='3.5' fill='rgba(255,255,255,0.15)'/></g></svg>") 14 14, pointer;
+    transition: filter 0.15s;
+  }
+
+  #pear-img.hit {
+    animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    filter: drop-shadow(0 0 55px rgba(255,200,0,0.95)) drop-shadow(0 0 18px rgba(255,60,0,0.85)) brightness(1.45) !important;
+  }
+
+  @keyframes shake {
+    0%   { transform: rotate(0deg)   scale(1)    translateX(0); }
+    12%  { transform: rotate(-11deg) scale(1.11) translateX(-10px); }
+    28%  { transform: rotate(9deg)   scale(0.92) translateX(8px); }
+    44%  { transform: rotate(-7deg)  scale(1.07) translateX(-6px); }
+    60%  { transform: rotate(5deg)   scale(0.97) translateX(4px); }
+    76%  { transform: rotate(-2deg)  scale(1.02) translateX(-2px); }
+    100% { transform: rotate(0deg)   scale(1)    translateX(0); }
+  }
+
+  .close-hint {
+    position: absolute;
+    top: 1.5rem; right: 1.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.15em;
+    pointer-events: none;
+  }
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    font-size: 1.6rem;
+    z-index: 200;
+    animation: flyUp 0.75s ease-out forwards;
+  }
+.top-bar {
+  position: fixed;
+  top: 1.2rem;
+  left: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  z-index: 50;
+}
+
+.top-bar .ticker {
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  animation: none;
+}
+.top-links {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.center-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10vh;
+}
+
+  @keyframes flyUp {
+    0%   { opacity: 1; transform: translate(0,0) scale(1.3); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
+  }
+
+  @media (max-width: 480px) {
+    .btn-buy { font-size: 1.4rem; padding: 0.8rem 2.2rem; }
+    .tagline { letter-spacing: 0.2em; }
+  }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.ca-box {
+  margin-bottom: 20px;
+  margin-top: 1rem;
+  padding: 0.7rem 1.2rem;
+  max-width: 90vw;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(0.8rem, 2.5vw, 1rem);
+
+  color: var(--white);
+
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px;
+
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  box-shadow:
+    0 0 10px rgba(255,230,0,0.1);
+}
+
+.ca-box:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255,230,0,0.5);
+
+  box-shadow:
+    0 0 15px rgba(255,230,0,0.4),
+    0 0 30px rgba(255,107,0,0.2);
+}
+
+.ca-label {
+  color: var(--yellow);
+  opacity: 0.8;
+}
+
+.ca-text {
+  word-break: break-all;
+}
+
+@media (max-width: 460px) {
+  .ca-box {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    padding: 0.6rem;
+  }
+}
+
+.btn {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(1rem, 3vw, 1.4rem);
+  letter-spacing: 0.1em;
+  padding: clamp(0.6rem, 2vw, 0.9rem) clamp(1.4rem, 4vw, 2.5rem);
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  position: relative;
+  transition: transform 0.1s, box-shadow 0.1s;
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+}
+
+.btn-buy {
+  width: 100%;
+  max-width: 320px;
+}
+
+@media (max-width: 460px) {
+
+  .actions {
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .btn {
+    width: 100%;
+    max-width: 280px;
+    text-align: center;
+  }
+
+  .top-links {
+    gap: 0.4rem;
+  }
+
+  .btn-dex,
+  .btn-x {
+    font-size: 0.9rem;
+    padding: 0.5rem 0.9rem;
+  }
+}
+
+@media (max-width: 460px) {
+  #bg-video {
+    object-position: right center;
+  }
+}
+.btn-dex {
+  background: linear-gradient(135deg, #FFE600, #FF6B00);
+  color: #0A0A0A;
+  border: none;
+
+  box-shadow:
+    0 0 10px rgba(255,230,0,0.8),
+    0 0 25px rgba(255,107,0,0.6),
+    0 0 50px rgba(255,0,51,0.4);
+
+  position: relative;
+  overflow: hidden;
+    border: 1px solid #fff;
+
+  transition: all 0.25s ease;
+}
+
+.btn-dex::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.6), transparent);
+  transition: all 0.6s;
+}
+
+.btn-dex:hover::before {
+  left: 120%;
+}
+
+.btn-dex:hover {
+  transform: translateY(-4px) scale(1.06);
+
+  box-shadow:
+    0 0 20px rgba(255,230,0,1),
+    0 0 40px rgba(255,107,0,0.9),
+    0 0 80px rgba(255,0,51,0.6);
+}
+
+
+.btn-x {
+  color: #fff;
+  border: 1px solid #fff;
+  box-shadow:
+    0 0 10px rgba(255,255,255,0.15),
+    inset 0 0 10px rgba(255,255,255,0.05);
+
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s ease;
+}
+
+
+
+.btn-x:hover::after {
+  opacity: 1;
+}
+
+.btn-x:hover {
+  transform: translateY(-4px) scale(1.06);
+
+  background: linear-gradient(135deg, #222, #444);
+
+  box-shadow:
+    0 0 20px rgba(255,255,255,0.5),
+    0 0 40px rgba(255,255,255,0.3);
+}
+
+
+@keyframes videoPan {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(20%);
+  }
+}
+.ticker,
+.tagline,
+.btn,
+.marquee {
+  font-family: 'Bangers', cursive;
+  font-weight: 700;
+}
+.tagline {
+  line-height: 1.2; 
+}
+
+@media (max-width: 600px) {
+  .tagline {
+    line-height: 1.6; 
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="video-fallback" id="fallback-bg"></div>
+<video id="bg-video" autoplay muted loop playsinline>
+  <source src="mobile_version.mp4" type="video/mp4" media="(max-width: 1025px)">
+  
+  <source src="fight.mp4" type="video/mp4">
+</video>
+
+<main class="site">
+
+  <div class="top-bar">
+    <div class="ticker">$PUNCH</div>
+
+    <div class="top-links">
+      <a href="https://dexscreener.com/solana/AoZSUuunZfbtzs27G8mHYvAeVRmzd6pcf3uF2z9tpump" class="btn btn-dex" target="_blank">DEX 📈</a>
+      <a href="https://x.com/i/communities/2036422222235992349/" class="btn btn-x" target="_blank">𝕏</a>
+    </div>
+  </div>
+
+  <div class="center-content">
+    <p class="tagline">Did  Trump crash the market again?</p>
+    
+    <p class="tagline">All you need is <u>TRADER</u>  <u>THERAPY</u> </p>
+<div class="ca-box" onclick="copyCA(this)">
+  <span class="ca-label">CA:</span>
+  <span class="ca-text">AoZSUuunZfbtzs27G8mHYvAeVRmzd6pcf3uF2z9tpump</span>
+</div>
+    <div class="actions">
+      <a href="https://swap.pump.fun/?input=So11111111111111111111111111111111111111112&output=AoZSUuunZfbtzs27G8mHYvAeVRmzd6pcf3uF2z9tpump" class="btn btn-buy">🥊 BUY NOW</a>
+      <button class="btn btn-pear" onclick="openPear()">PUNCH</button>
+    </div>
+  </div>
+
+</main>
+
+<div class="marquee-wrap">
+  <div class="marquee">
+    <span>PUNCH IT</span><span class="sep">★</span>
+    <span>PUMP IT</span><span class="sep">★</span>
+    <span>PUNCH IT</span><span class="sep">★</span>
+    <span>PUMP IT</span><span class="sep">★</span>
+    <span>PUNCH IT</span><span class="sep">★</span>
+    <span>PUMP IT</span><span class="sep">★</span>
+    <span>PUNCH IT</span><span class="sep">★</span>
+    <span>PUMP IT</span><span class="sep">★</span>
+    <span>PUNCH IT</span><span class="sep">★</span>
+    <span>PUMP IT</span><span class="sep">★</span>
+    <span>PUNCH IT</span><span class="sep">★</span>
+    <span>PUMP IT</span><span class="sep">★</span>
+    <span>PUNCH IT</span><span class="sep">★</span>
+    <span>PUMP IT</span><span class="sep">★</span>
+    <span>PUNCH IT</span><span class="sep">★</span>
+    <span>PUMP IT</span><span class="sep">★</span>
+    <span>PUNCH IT</span><span class="sep">★</span>
+    <span>PUMP IT</span><span class="sep">★</span>
+    <span>PUNCH IT</span><span class="sep">★</span>
+    <span>PUMP IT</span><span class="sep">★</span>
+  </div>
+</div>
+
+<div id="pear-overlay" onclick="handleOverlayClick(event)">
+  <span class="close-hint">Press ESC or click outside to close</span>
+  <img id="pear-img" src="box.png" alt="punch me">
+</div>
+
+<script>
+  const vid = document.getElementById('bg-video');
+  vid.addEventListener('canplay', () => {
+    document.getElementById('fallback-bg').style.display = 'none';
+    vid.style.opacity = '0.45';
+  });
+
+  function openPear()  { document.getElementById('pear-overlay').classList.add('active'); }
+  function closePear() { document.getElementById('pear-overlay').classList.remove('active'); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePear(); });
+
+  function handleOverlayClick(e) {
+    const pear = document.getElementById('pear-img');
+    const r = pear.getBoundingClientRect();
+    const inside = e.clientX >= r.left && e.clientX <= r.right &&
+                   e.clientY >= r.top  && e.clientY <= r.bottom;
+    if (!inside) { closePear(); return; }
+    punch(e.clientX, e.clientY);
+  }
+
+  function punch(x, y) {
+    const pear = document.getElementById('pear-img');
+    playPunch();
+    pear.classList.remove('hit');
+    void pear.offsetWidth; 
+    pear.classList.add('hit');
+    pear.addEventListener('animationend', () => pear.classList.remove('hit'), { once: true });
+    spawnParticles(x, y);
+  }
+
+  function playPunch() {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = ctx.currentTime;
+
+    const thudBuf = ctx.createBuffer(1, ctx.sampleRate * 0.32, ctx.sampleRate);
+    const td = thudBuf.getChannelData(0);
+    for (let i = 0; i < td.length; i++) {
+      const t = i / ctx.sampleRate;
+      const freq = 220 * Math.exp(-t * 10);
+      td[i] = Math.sin(2 * Math.PI * freq * t) * Math.exp(-t * 13) * 1.1;
+    }
+    const thud = ctx.createBufferSource(); thud.buffer = thudBuf;
+    const thudG = ctx.createGain();
+    thudG.gain.setValueAtTime(1.3, now);
+    thudG.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+    thud.connect(thudG).connect(ctx.destination);
+    thud.start(now);
+
+    const crackBuf = ctx.createBuffer(1, ctx.sampleRate * 0.07, ctx.sampleRate);
+    const cd = crackBuf.getChannelData(0);
+    for (let i = 0; i < cd.length; i++) {
+      const t = i / ctx.sampleRate;
+      cd[i] = (Math.random() * 2 - 1) * Math.exp(-t * 90) * 1.0;
+    }
+    const crack = ctx.createBufferSource(); crack.buffer = crackBuf;
+    const hpf = ctx.createBiquadFilter(); hpf.type = 'highpass'; hpf.frequency.value = 2200;
+    const crackG = ctx.createGain();
+    crackG.gain.setValueAtTime(1.8, now + 0.004);
+    crackG.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    crack.connect(hpf).connect(crackG).connect(ctx.destination);
+    crack.start(now + 0.004);
+
+    const wBuf = ctx.createBuffer(1, ctx.sampleRate * 0.1, ctx.sampleRate);
+    const wd = wBuf.getChannelData(0);
+    for (let i = 0; i < wd.length; i++) {
+      const t = i / ctx.sampleRate;
+      wd[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * t / 0.1) * 0.4;
+    }
+    const woosh = ctx.createBufferSource(); woosh.buffer = wBuf;
+    const bpf = ctx.createBiquadFilter(); bpf.type = 'bandpass'; bpf.frequency.value = 800; bpf.Q.value = 1.2;
+    const wooshG = ctx.createGain(); wooshG.gain.value = 0.7;
+    woosh.connect(bpf).connect(wooshG).connect(ctx.destination);
+    woosh.start(now);
+
+    setTimeout(() => ctx.close(), 700);
+  }
+
+  const EMOJIS = ['💥','⭐','✨','💫','👊','🔥','💢','🥊'];
+  function spawnParticles(x, y) {
+    for (let i = 0; i < 10; i++) {
+      const el = document.createElement('span');
+      el.className = 'particle';
+      el.textContent = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+      const angle = (Math.PI * 2 / 10) * i + (Math.random() - 0.5) * 0.4;
+      const dist  = 55 + Math.random() * 95;
+      el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      el.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+      el.style.left = x + 'px';
+      el.style.top  = y + 'px';
+      document.body.appendChild(el);
+      el.addEventListener('animationend', () => el.remove());
+    }
+  }
+  const FLOATING_PHRASES = [
+"NOT A FAN AGAIN?? 🤦‍♂️",
+"YOU TANKED THE MARKET",
+"STOP TALKING 💀",
+"EVERY TIME YOU SPEAK = RED CANDLES 📉",
+"BASED ON THIN AIR?? REALLY?",
+"USD THIS, USD THAT 🤡",
+"MARKET BLEEDING",
+"WHO LET HIM COOK?? 🔥",
+"DUMP IT ALL",
+"TOTAL PANIC MODE",
+"WHEN WILL YOU STOP TALKING??",
+"WE ARE TIRED 😤",
+"WE WANT GREEN CANDLES 📈",
+"LET CRYPTO BREATHE",
+"JUST ONE DAY WITHOUT FUD 🙏",
+"ENOUGH IS ENOUGH",
+"WE WANT THE MOON 🚀",
+"NOT YOUR OPINION"
+];
+
+function spawnFloatingText() {
+  const text = document.createElement('div');
+  text.className = 'floating-text';
+  text.textContent = FLOATING_PHRASES[Math.floor(Math.random() * FLOATING_PHRASES.length)];
+
+  const x = Math.random() * window.innerWidth;
+  const y = Math.random() * window.innerHeight;
+
+  text.style.left = x + 'px';
+  text.style.top = y + 'px';
+
+  document.body.appendChild(text);
+
+  setTimeout(() => text.remove(), 2500);
+}
+
+function startFloatingText() {
+  function loop() {
+    spawnFloatingText();
+    const delay = 800 + Math.random() * 1500; 
+    setTimeout(loop, delay);
+  }
+  loop();
+}
+
+startFloatingText();
+function copyCA(el) {
+  const text = el.querySelector('.ca-text').innerText;
+
+  navigator.clipboard.writeText(text);
+
+  const original = el.innerHTML;
+
+  el.innerHTML = "✅ Copied!";
+  
+  setTimeout(() => {
+    el.innerHTML = original;
+  }, 1200);
+}
+</script>
+</body>
+</html>
